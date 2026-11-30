@@ -12,6 +12,7 @@ import createUserRouter from './routes/user';
 import createImagesRouter from './routes/images';
 import createDeckRouter from './routes/decks';
 import createTagsRouter from './routes/tags';
+import createDraftRouter, { ensureDraftIndexes } from './routes/drafts';
 
 dotenv.config({ quiet: true });
 const app = express();
@@ -61,6 +62,8 @@ if (require.main === module) {
       app.use('/annotations', createAnnotationsRouter(dbase));
       app.use('/user', createUserRouter(dbase));
       app.use('/images', createImagesRouter(dbase));
+      app.use('/drafts', createDraftRouter(dbase));
+      ensureDraftIndexes(dbase).catch((indexErr) => console.log(indexErr));
 
       app.use('/decks', createDeckRouter(dbaseDeckBuilder));
 
