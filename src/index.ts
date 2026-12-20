@@ -9,7 +9,8 @@ import createCardRouter from './routes/cards';
 import createMechanicRouter from './routes/mechanics';
 import createAnnotationsRouter from './routes/annotations';
 import createUserRouter from './routes/user';
-import createImagesRouter from './routes/images';
+import createImagesRouter, { ensureImageIndexes } from './routes/images';
+import createCardImagesRouter, { ensureCardImageIndexes } from './routes/cardImages';
 import createDeckRouter from './routes/decks';
 import createTagsRouter from './routes/tags';
 import createDraftRouter, { ensureDraftIndexes } from './routes/drafts';
@@ -62,6 +63,9 @@ if (require.main === module) {
       app.use('/annotations', createAnnotationsRouter(dbase));
       app.use('/user', createUserRouter(dbase));
       app.use('/images', createImagesRouter(dbase));
+      ensureImageIndexes(dbase).catch((indexErr) => console.log(indexErr));
+      app.use('/card-images', createCardImagesRouter(dbase));
+      ensureCardImageIndexes(dbase).catch((indexErr) => console.log(indexErr));
       app.use('/drafts', createDraftRouter(dbase));
       ensureDraftIndexes(dbase).catch((indexErr) => console.log(indexErr));
 

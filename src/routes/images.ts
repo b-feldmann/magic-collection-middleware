@@ -32,7 +32,44 @@ const sniffImageType = (data: Buffer): string | null =>
     bytes.every((byte, index) => data[offset + index] === byte),
   )?.type ?? null;
 
+export const ensureImageIndexes = async (dbase) => {
+  // Answers the versions below without reading the images themselves.
+  await dbase.collection(COLLECTION).createIndex({ cardUuid: 1, face: 1, _id: 1 });
+};
+
 const createImagesRouter = (dbase) => {
+  // A value per stored image of the given cards that changes with every upload, so a render can
+  // tell a replaced cover from the old one even when the file name is the same.
+  imagesRouter.post('/versions', async (req, res) => {
+    if (req.body.accessKey !== process.env.ACCESS_KEY) {
+      res.sendStatus(401);
+      return;
+    }
+    const { cardUuids } = req.body;
+    if (!Array.isArray(cardUuids) || !cardUuids.every((uuid) => typeof uuid === 'string')) {
+      res.sendStatus(400);
+      return;
+    }
+
+    try {
+      const images = await dbase
+        .collection(COLLECTION)
+        .find({ cardUuid: { $in: cardUuids } }, { projection: { _id: 1, cardUuid: 1, face: 1 } })
+        .toArray();
+      res.send({
+        // Every upload inserts a new document, so its id is the version.
+        versions: images.map(({ _id, cardUuid, face }) => ({
+          cardUuid,
+          face: Number(face),
+          version: String(_id),
+        })),
+      });
+    } catch (err) {
+      console.log(err);
+      res.sendStatus(500);
+    }
+  });
+
   // Fetches an external cover image for the renderer. Browsers may show an image from any host,
   // but can only read its pixels (to draw a card into a PNG or PDF) when the host allows it with
   // CORS headers, which many image hosts don't send.

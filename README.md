@@ -11,6 +11,7 @@ You need an .env with the following variables
 
 Optional:
 - MONGO_URI: Full MongoDB connection string. If set, it overrides the Atlas-style connection string above — e.g. use `mongodb://localhost:27017` to connect to the local MongoDB from the docker compose file.
+- CARD_IMAGE_BUDGET_MB: How much of the database finished card renders (`/card-images`) may use, 150 by default (30 in development, whose test database shares the cluster). The ones unused for longest are removed first.
 
 ## Local MongoDB (docker compose)
 
